@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Eco-Coder</title>
+
+    <!-- Pas de polices Google : on utilise des polices système (éco-conception !) -->
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+
+    <!-- En-tête de l'application -->
+
+    <header>
+
+        <div class="header-content">
+
+            <h1>Eco-Coder</h1>
+
+            <p>Analyseur d'empreinte carbone de code web</p>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+
+        <!-- Section : saisie du code -->
+
+        <section class="input-section">
+
+            <h2>Votre code à analyser</h2>
+
+
+            <!-- Onglets pour basculer entre saisie texte et upload fichier -->
+
+            <div class="tabs">
+
+                <button class="tab active" id="tab-text" onclick="switchTab('text')">Saisie directe</button>
+
+                <button class="tab" id="tab-file" onclick="switchTab('file')">Uploader un fichier</button>
+
+            </div>
+
+
+            <!-- Zone de saisie directe -->
+
+            <div id="panel-text">
+
+                <textarea id="code-input" placeholder="Collez votre code HTML, CSS ou JS ici...">
+
+</textarea>
+
+            </div>
+
+
+            <!-- Zone d'upload de fichier -->
+
+            <div id="panel-file" class="hidden">
+
+                <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+                    ondrop="handleDrop(event)" ondragover="event.preventDefault()">
+
+                    <p>Cliquez ou glissez un fichier .html / .css / .js</p>
+
+                    <input type="file" id="file-input" accept=".html,.css,.js,.txt" onchange="handleFileSelect(event)"
+                        class="hidden">
+
+                </div>
+
+                <p id="file-name" class="file-name"></p>
+
+            </div>
+
+
+            <!-- Bouton d'analyse -->
+
+            <button id="analyze-btn" onclick="analyzeCode()" class="btn-primary">
+
+                Analyser & Optimiser
+
+            </button>
+
+        </section>
+
+
+        <!-- Section : état de chargement -->
+
+        <section id="loading" class="hidden">
+
+            <div class="loader"></div>
+
+            <p id="loading-text">Analyse en cours...</p>
+
+        </section>
+
+
+        <!-- 7.1 Score éco-conception -->
+
+        <section id="eco-score-section" class="hidden">
+
+            <h2>Score éco-conception</h2>
+
+            <div class="eco-score-header">
+
+                <span class="eco-score-label">Score du code original :</span>
+
+                <span id="eco-score-value" class="eco-score-number">0 / 100</span>
+
+            </div>
+
+            <div class="eco-bar-track">
+
+                <div id="eco-score-bar" class="eco-bar-fill bar-good" style="width: 0%"></div>
+
+            </div>
+
+            <p class="eco-score-subtitle">Problèmes détectés :</p>
+
+            <ul id="eco-score-issues" class="eco-issues-list"></ul>
+
+        </section>
+
+
+        <!-- Section : résultats -->
+
+        <section id="results" class="hidden">
+
+
+            <!-- Comparateur de poids -->
+
+            <div class="weight-comparison">
+
+                <h2>Comparaison du poids</h2>
+
+                <div class="weight-cards">
+
+                    <div class="weight-card original">
+
+                        <span class="label">Original</span>
+
+                        <span class="value" id="weight-original">0 o</span>
+
+                    </div>
+
+                    <div class="weight-arrow">→</div>
+
+                    <div class="weight-card optimized">
+
+                        <span class="label">Optimisé</span>
+
+                        <span class="value" id="weight-optimized">0 o</span>
+
+                    </div>
+
+                    <div class="weight-gain">
+
+                        <span id="weight-gain-text">Gain : 0%</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Panneau code optimisé uniquement (le diff montre les changements) -->
+
+            <!-- #original-code reste caché pour le diff interne -->
+
+            <code id="original-code" class="hidden"></code>
+
+            <div class="code-comparison single">
+
+                <div class="code-panel">
+
+                    <h3>Code optimisé <span class="diff-legend"><span class="legend-add">+&nbsp;ajouté</span> <span
+                                class="legend-del">-&nbsp;supprimé</span></span></h3>
+
+                    <pre><code id="optimized-code"></code></pre>
+
+                    <button onclick="copyOptimized()" class="btn-secondary">
+
+                        Copier le code optimisé
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Recommandations de l'IA -->
+
+            <div class="recommendations">
+
+                <h2>Recommandations éco-conception</h2>
+
+                <div id="recommendations-list"></div>
+
+            </div>
+
+
+            <!-- Bouton reset -->
+
+            <button onclick="resetAnalysis()" class="btn-secondary">
+
+                Nouvelle analyse
+
+            </button>
+
+
+        </section>
+
+
+    </main>
+
+
+    <!-- 7.3 Section historique (en dehors du main pour persister) -->
+
+    <section id="history-section" class="hidden history-outer">
+
+        <h2>Historique des analyses</h2>
+
+        <table class="history-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Date</th>
+
+                    <th>Original</th>
+
+                    <th>Optimisé</th>
+
+                    <th>Gain</th>
+
+                    <th></th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="history-tbody"></tbody>
+
+        </table>
+
+        <button onclick="clearHistory()" class="btn-secondary">Vider l'historique</button>
+
+    </section>
+
+
+    <footer>
+
+        <p>Eco-Coder — Sobriété numérique - MORILLO Kévin MMI3 2025-2026</p>
+
+    </footer>
+
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
